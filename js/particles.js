@@ -51,12 +51,18 @@ export class VaporParticleSystem {
       p.radius += p.growth * dt;
     }
 
-    // Update condensed elixir fractions
+    // Update condensed elixir fractions (continuous conveyor transport + collision)
     for (let i = this.elixirs.length - 1; i >= 0; i--) {
       const e = this.elixirs[i];
       e.life += dt;
       if (e.life >= e.maxLife) {
         this.elixirs.splice(i, 1);
+        continue;
+      }
+
+      const lane = lanes[e.laneIndex];
+      if (lane && e.x < lane.collectionZone.x - 10) {
+        e.x += e.vx * dt;
       }
     }
   }
@@ -67,13 +73,14 @@ export class VaporParticleSystem {
     if (sameLane.length >= 6) return;
 
     this.elixirs.push({
-      x: particle.targetX + 16 + (Math.random() - 0.5) * 34,
-      y: particle.zoneY + (Math.random() - 0.5) * 34,
+      x: particle.conveyorStartX + 40,
+      y: particle.zoneY + (Math.random() - 0.5) * 18,
+      vx: 65,
       radius: 7,
       color: particle.color,
       laneIndex: particle.laneIndex,
       life: 0,
-      maxLife: 12,
+      maxLife: 16,
       phase: Math.random() * Math.PI * 2,
     });
   }
@@ -108,7 +115,8 @@ export class VaporParticleSystem {
         growth: 2.5,
         life: 0,
         maxLife: 4.5,
-        targetX: lane.collectionZone.x - 16,
+        targetX: lane.conveyor.x + 120,
+        conveyorStartX: lane.conveyor.x,
         zoneY: lane.collectionZone.y,
         laneIndex: lane.index,
         color: lane.palette.liquid,

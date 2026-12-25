@@ -151,7 +151,7 @@ function drawBasicGameScreen() {
   ctx.font = "500 15px system-ui, sans-serif";
   ctx.textAlign = "right";
   ctx.fillText(
-    `Elixirs: ${particles.collectedCount}  |  ${lastActivatedText}  |  Phase 12: Overheating`,
+    `Elixirs: ${particles.collectedCount}  |  ${lastActivatedText}  |  Phase 13: Conveyor`,
     GAME_WIDTH - 24,
     28
   );
