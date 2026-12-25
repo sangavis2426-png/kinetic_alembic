@@ -14,12 +14,51 @@ const particles = new VaporParticleSystem();
 
 let selectedLane = 0;
 let lastActivatedText = "Crank: Space/E/Click | Align: Q";
+let gameOver = false;
+let failedLaneName = "";
 let lastTime = 0;
 
+function resetGame() {
+  for (const lane of layout.lanes) {
+    lane.alembic.momentum = 0.25;
+    lane.alembic.alignment = (lane.index + 1) % 4;
+  }
+  for (const flask of layout.flasks) {
+    flask.reset();
+  }
+  particles.particles.length = 0;
+  particles.elixirs.length = 0;
+  particles.collectedCount = 0;
+  player.x = PLAYFIELD.x + 220;
+  player.y = PLAYFIELD.y + PLAYFIELD.height / 2;
+  player.vx = 0;
+  player.vy = 0;
+  gameOver = false;
+  failedLaneName = "";
+  lastActivatedText = "Crank: Space/E/Click | Align: Q";
+}
+
 function update(dt) {
+  if (gameOver) {
+    if (input.wasKeyPressed("KeyR")) {
+      resetGame();
+    }
+    input.endFrame();
+    return;
+  }
+
   background.update(dt);
   layout.update(dt);
   particles.update(dt, layout.lanes);
+
+  // Check flask overheating failure condition
+  for (const flask of layout.flasks) {
+    if (flask.failed) {
+      gameOver = true;
+      failedLaneName = flask.palette.name;
+      break;
+    }
+  }
 
   const activatedLane = player.update(dt, input, layout.lanes);
   const gathered = particles.collectNearby(player.x, player.y, player.radius + 14);
@@ -112,7 +151,7 @@ function drawBasicGameScreen() {
   ctx.font = "500 15px system-ui, sans-serif";
   ctx.textAlign = "right";
   ctx.fillText(
-    `Elixirs: ${particles.collectedCount}  |  ${lastActivatedText}  |  Phase 11: Flask Management`,
+    `Elixirs: ${particles.collectedCount}  |  ${lastActivatedText}  |  Phase 12: Overheating`,
     GAME_WIDTH - 24,
     28
   );
@@ -147,6 +186,30 @@ function drawInputFeedback() {
   }
 }
 
+function drawGameOverOverlay() {
+  if (!gameOver) return;
+  ctx.fillStyle = "rgba(7, 10, 18, 0.78)";
+  ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+
+  ctx.fillStyle = "#f87171";
+  ctx.font = "700 42px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("FLASK OVERHEATED", GAME_WIDTH / 2, GAME_HEIGHT / 2 - 28);
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "500 20px system-ui, sans-serif";
+  ctx.fillText(
+    `${failedLaneName} flask ruptured at 100°C  •  Elixirs Collected: ${particles.collectedCount}`,
+    GAME_WIDTH / 2,
+    GAME_HEIGHT / 2 + 18
+  );
+
+  ctx.fillStyle = "#7dd3fc";
+  ctx.font = "500 16px system-ui, sans-serif";
+  ctx.fillText("Press R to restart", GAME_WIDTH / 2, GAME_HEIGHT / 2 + 58);
+}
+
 function render() {
   background.render(ctx);
   layout.render(ctx);
@@ -154,6 +217,7 @@ function render() {
   player.render(ctx);
   drawInputFeedback();
   drawBasicGameScreen();
+  drawGameOverOverlay();
 }
 
 function gameLoop(timestamp) {
