@@ -5,7 +5,15 @@ export const LEVELS = [
     id: 1,
     name: "Controlled Tutorial Room",
     targetElixirs: 8,
-    hint: "WASD: Move  •  Q: Align Valve  •  Space/E/Click: Crank  •  F: Toggle Standby (Cool Flask)",
+    dualTarget: false,
+    hint: "WASD: Move  •  Q: Align Valve  •  Space/E/Click: Crank  •  F: Standby (Cool Flask)",
+  },
+  {
+    id: 2,
+    name: "Dual-Target Processing Lab",
+    targetElixirs: 14,
+    dualTarget: true,
+    hint: "Split Conveyor Active  •  Balance Both Targets  •  Watch Wind Stalls & Reversals",
   },
 ];
 

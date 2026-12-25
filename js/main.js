@@ -52,8 +52,25 @@ function resetGame() {
   lastActivatedText = "Crank: Space/E/Click | Align: Q | Toggle: F";
 }
 
+function loadLevel(levelIndex) {
+  currentLevel = LEVELS[levelIndex] || LEVELS[0];
+  scoreSystem.targetElixirs = currentLevel.targetElixirs;
+  resetGame();
+}
+
 function update(dt) {
-  if (gameOver || levelComplete) {
+  if (levelComplete) {
+    if (input.wasKeyPressed("KeyN") || input.wasKeyPressed("Enter")) {
+      const nextIndex = (currentLevel.id) % LEVELS.length;
+      loadLevel(nextIndex);
+    } else if (input.wasKeyPressed("KeyR")) {
+      resetGame();
+    }
+    input.endFrame();
+    return;
+  }
+
+  if (gameOver) {
     if (
       input.wasKeyPressed("KeyR") ||
       input.wasKeyPressed("Enter") ||
@@ -286,12 +303,42 @@ function drawLevelCompleteOverlay() {
 
   ctx.fillStyle = "#7dd3fc";
   ctx.font = "500 16px system-ui, sans-serif";
-  ctx.fillText("Press R to replay", GAME_WIDTH / 2, GAME_HEIGHT / 2 + 58);
+  const nextPrompt =
+    currentLevel.id < LEVELS.length
+      ? "Press N / Enter for Level 2  •  Press R to replay"
+      : "Press R to replay  •  Press N for Level 1";
+  ctx.fillText(nextPrompt, GAME_WIDTH / 2, GAME_HEIGHT / 2 + 58);
+}
+
+function drawLevel2Details() {
+  if (!currentLevel.dualTarget) return;
+  const midLane = layout.lanes[1];
+  const splitX = midLane.conveyor.x + midLane.conveyor.width * 0.52;
+
+  ctx.save();
+  // Split conveyor junction divider
+  ctx.strokeStyle = "#f59e0b";
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  ctx.moveTo(splitX, midLane.conveyor.y - 12);
+  ctx.lineTo(splitX + 42, layout.lanes[0].y + 18);
+  ctx.moveTo(splitX, midLane.conveyor.y + midLane.conveyor.height + 12);
+  ctx.lineTo(splitX + 42, layout.lanes[2].y - 18);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = "#f59e0b";
+  ctx.font = "700 10px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("SPLIT JUNCTION", splitX, midLane.conveyor.y - 18);
+  ctx.restore();
 }
 
 function render() {
   background.render(ctx);
   layout.render(ctx);
+  drawLevel2Details();
   particles.render(ctx);
   player.render(ctx);
   drawInputFeedback();
