@@ -11,7 +11,7 @@ const input = new InputManager(canvas);
 const player = new Player(PLAYFIELD.x + 220, PLAYFIELD.y + PLAYFIELD.height / 2);
 
 let selectedLane = 0;
-let lastActivatedText = "Move: WASD/Arrows | Interact: Space/E/Click";
+let lastActivatedText = "Crank: Space/E/Click | Align: Q";
 let lastTime = 0;
 
 function update(dt) {
@@ -22,9 +22,18 @@ function update(dt) {
   if (activatedLane) {
     activatedLane.alembic.crank();
     selectedLane = activatedLane.index;
-    lastActivatedText = `Cranked ${activatedLane.palette.name} Alembic (${Math.round(
+    lastActivatedText = `Cranked ${activatedLane.palette.name} (${Math.round(
       activatedLane.alembic.momentum * 100
     )}%)`;
+  }
+
+  // Rotate vapor alignment valve on the nearest alembic with Q
+  if (player.nearestAlembic && input.wasKeyPressed("KeyQ")) {
+    const lane = player.nearestAlembic;
+    lane.alembic.rotateValve(1);
+    selectedLane = lane.index;
+    const state = lane.alembic.isAligned ? "ALIGNED" : "MISALIGNED";
+    lastActivatedText = `${lane.palette.name} Valve: ${state}`;
   }
 
   if (input.wasKeyPressed("Digit1")) selectedLane = 0;
@@ -96,7 +105,7 @@ function drawBasicGameScreen() {
   ctx.font = "500 15px system-ui, sans-serif";
   ctx.textAlign = "right";
   ctx.fillText(
-    `${lastActivatedText}  |  Phase 7: Alembic Mechanism`,
+    `${lastActivatedText}  |  Phase 8: Alignment System`,
     GAME_WIDTH - 24,
     28
   );
