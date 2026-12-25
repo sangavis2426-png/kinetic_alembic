@@ -5,6 +5,7 @@ import { InputManager } from "./input.js";
 import { Player } from "./player.js";
 import { VaporParticleSystem } from "./particles.js";
 import { WindSystem } from "./wind.js";
+import { ScoreSystem } from "./score.js";
 
 const { canvas, ctx } = initCanvas("gameCanvas");
 const background = new Background();
@@ -13,6 +14,7 @@ const input = new InputManager(canvas);
 const player = new Player(PLAYFIELD.x + 220, PLAYFIELD.y + PLAYFIELD.height / 2);
 const particles = new VaporParticleSystem();
 const wind = new WindSystem();
+const scoreSystem = new ScoreSystem(10);
 
 let selectedLane = 0;
 let activationCount = 0;
@@ -34,6 +36,8 @@ function resetGame() {
   particles.particles.length = 0;
   particles.elixirs.length = 0;
   particles.collectedCount = 0;
+  wind.reset();
+  scoreSystem.reset();
   player.x = PLAYFIELD.x + 220;
   player.y = PLAYFIELD.y + PLAYFIELD.height / 2;
   player.vx = 0;
@@ -58,8 +62,11 @@ function update(dt) {
   layout.update(dt, wind.windFactor);
   particles.update(dt, layout.lanes, wind.windFactor);
 
-  // Check flask overheating failure condition
+  // Check flask overheating failure condition & heat purity penalty
   for (const flask of layout.flasks) {
+    if (flask.state === "OVERHEATED") {
+      scoreSystem.applyHeatPenalty(dt);
+    }
     if (flask.failed) {
       gameOver = true;
       failedLaneName = flask.palette.name;
@@ -70,7 +77,9 @@ function update(dt) {
   const activatedLane = player.update(dt, input, layout.lanes);
   const gathered = particles.collectNearby(player.x, player.y, player.radius + 14);
   if (gathered > 0) {
-    lastActivatedText = `Collected ${gathered} Elixir (Total: ${particles.collectedCount})`;
+    const anyOptimal = layout.flasks.some((f) => f.state === "OPTIMAL");
+    scoreSystem.recordCollection(gathered, anyOptimal);
+    lastActivatedText = `+${gathered} Pure Elixir${anyOptimal ? " (Optimal Bonus!)" : ""}`;
   }
   if (activatedLane) {
     activatedLane.alembic.crank();
@@ -174,12 +183,15 @@ function drawBasicGameScreen() {
   ctx.textBaseline = "middle";
   ctx.fillText("KINETIC ALEMBIC", 24, 28);
 
+  // Score, purity, and progress indicators
+  scoreSystem.renderHUD(ctx, 240, 28);
+
   // HUD status placeholders
   ctx.fillStyle = wind.color;
   ctx.font = "600 14px system-ui, sans-serif";
   ctx.textAlign = "right";
   ctx.fillText(
-    `Wind: ${wind.state}${wind.isStalled ? " (STALLED)" : ""}  |  Elixirs: ${particles.collectedCount}  |  ${lastActivatedText}`,
+    `Wind: ${wind.state}${wind.isStalled ? " (STALLED)" : ""}  |  ${lastActivatedText}`,
     GAME_WIDTH - 24,
     28
   );
