@@ -24,6 +24,8 @@ let activationCount = 0;
 let lastActivatedText = "Crank: Space/E/Click | Align: Q | Toggle: F";
 let gameOver = false;
 let failedLaneName = "";
+let dualTargets = { 0: 0, 2: 0 };
+const DUAL_TARGET_GOAL = 7;
 let lastTime = 0;
 
 function resetGame() {
@@ -46,6 +48,7 @@ function resetGame() {
   player.vx = 0;
   player.vy = 0;
   activationCount = 0;
+  dualTargets = { 0: 0, 2: 0 };
   gameOver = false;
   levelComplete = false;
   failedLaneName = "";
@@ -108,9 +111,19 @@ function update(dt) {
   if (gathered > 0) {
     const anyOptimal = layout.flasks.some((f) => f.state === "OPTIMAL");
     scoreSystem.recordCollection(gathered, anyOptimal);
-    lastActivatedText = `+${gathered} Pure Elixir${anyOptimal ? " (Optimal Bonus!)" : ""}`;
-    if (scoreSystem.isComplete) {
-      levelComplete = true;
+    if (currentLevel.dualTarget) {
+      for (const idx of particles.lastCollectedLanes) {
+        if (idx === 0 || idx === 2) dualTargets[idx] += 1;
+      }
+      lastActivatedText = `Targets A:${dualTargets[0]}/${DUAL_TARGET_GOAL} V:${dualTargets[2]}/${DUAL_TARGET_GOAL}`;
+      if (dualTargets[0] >= DUAL_TARGET_GOAL && dualTargets[2] >= DUAL_TARGET_GOAL) {
+        levelComplete = true;
+      }
+    } else {
+      lastActivatedText = `+${gathered} Pure Elixir${anyOptimal ? " (Optimal Bonus!)" : ""}`;
+      if (scoreSystem.isComplete) {
+        levelComplete = true;
+      }
     }
   }
   if (activatedLane) {

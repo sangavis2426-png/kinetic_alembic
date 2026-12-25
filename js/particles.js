@@ -90,9 +90,11 @@ export class VaporParticleSystem {
 
   collectNearby(x, y, radius = 32) {
     let collected = 0;
+    this.lastCollectedLanes = [];
     for (let i = this.elixirs.length - 1; i >= 0; i--) {
       const e = this.elixirs[i];
       if (Math.hypot(e.x - x, e.y - y) <= radius + e.radius) {
+        this.lastCollectedLanes.push(e.laneIndex);
         this.elixirs.splice(i, 1);
         this.collectedCount += 1;
         collected += 1;
