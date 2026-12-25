@@ -146,15 +146,25 @@ export class GameLayout {
       ctx.clip();
 
       const spacing = 48;
-      const offset = (this.time * 45) % spacing;
-      ctx.strokeStyle = "rgba(125, 211, 252, 0.16)";
+      const rawOffset = (this.time * 45 * lane.direction) % spacing;
+      const offset = rawOffset < 0 ? rawOffset + spacing : rawOffset;
+      ctx.strokeStyle =
+        lane.direction === 1
+          ? "rgba(125, 211, 252, 0.16)"
+          : "rgba(245, 158, 11, 0.28)";
       ctx.lineWidth = 2;
 
       for (let cx = x - spacing + offset; cx < x + width + spacing; cx += spacing) {
         ctx.beginPath();
-        ctx.moveTo(cx, y + 8);
-        ctx.lineTo(cx + 12, y + height / 2);
-        ctx.lineTo(cx, y + height - 8);
+        if (lane.direction === 1) {
+          ctx.moveTo(cx, y + 8);
+          ctx.lineTo(cx + 12, y + height / 2);
+          ctx.lineTo(cx, y + height - 8);
+        } else {
+          ctx.moveTo(cx + 12, y + 8);
+          ctx.lineTo(cx, y + height / 2);
+          ctx.lineTo(cx + 12, y + height - 8);
+        }
         ctx.stroke();
       }
 
