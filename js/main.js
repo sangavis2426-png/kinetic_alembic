@@ -3,12 +3,14 @@ import { Background } from "./background.js";
 import { GameLayout, PLAYFIELD } from "./layout.js";
 import { InputManager } from "./input.js";
 import { Player } from "./player.js";
+import { VaporParticleSystem } from "./particles.js";
 
 const { canvas, ctx } = initCanvas("gameCanvas");
 const background = new Background();
 const layout = new GameLayout();
 const input = new InputManager(canvas);
 const player = new Player(PLAYFIELD.x + 220, PLAYFIELD.y + PLAYFIELD.height / 2);
+const particles = new VaporParticleSystem();
 
 let selectedLane = 0;
 let lastActivatedText = "Crank: Space/E/Click | Align: Q";
@@ -17,6 +19,7 @@ let lastTime = 0;
 function update(dt) {
   background.update(dt);
   layout.update(dt);
+  particles.update(dt, layout.lanes);
 
   const activatedLane = player.update(dt, input, layout.lanes);
   if (activatedLane) {
@@ -105,7 +108,7 @@ function drawBasicGameScreen() {
   ctx.font = "500 15px system-ui, sans-serif";
   ctx.textAlign = "right";
   ctx.fillText(
-    `${lastActivatedText}  |  Phase 8: Alignment System`,
+    `${lastActivatedText}  |  Phase 9: Vapor Particles`,
     GAME_WIDTH - 24,
     28
   );
@@ -143,6 +146,7 @@ function drawInputFeedback() {
 function render() {
   background.render(ctx);
   layout.render(ctx);
+  particles.render(ctx);
   player.render(ctx);
   drawInputFeedback();
   drawBasicGameScreen();
