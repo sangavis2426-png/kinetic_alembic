@@ -10,7 +10,7 @@ export class VaporParticleSystem {
     this.collectedCount = 0;
   }
 
-  update(dt, lanes) {
+  update(dt, lanes, windFactor = 1) {
     // Emit vapor particles from each active alembic
     for (const lane of lanes) {
       const alembic = lane.alembic;
@@ -61,8 +61,8 @@ export class VaporParticleSystem {
       }
 
       const lane = lanes[e.laneIndex];
-      if (lane) {
-        const nextX = e.x + e.vx * lane.direction * dt;
+      if (lane && windFactor > 0) {
+        const nextX = e.x + e.vx * lane.direction * windFactor * dt;
         const minX = lane.conveyor.x + 12;
         const maxX = lane.collectionZone.x - 10;
         e.x = Math.max(minX, Math.min(maxX, nextX));

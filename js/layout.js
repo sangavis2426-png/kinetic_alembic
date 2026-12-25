@@ -57,8 +57,8 @@ export class GameLayout {
     );
   }
 
-  update(dt) {
-    this.time += dt;
+  update(dt, windFactor = 1) {
+    this.time += dt * windFactor;
     for (const lane of this.lanes) {
       lane.alembic.update(dt);
     }

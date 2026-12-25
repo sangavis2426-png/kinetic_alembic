@@ -4,6 +4,7 @@ import { GameLayout, PLAYFIELD } from "./layout.js";
 import { InputManager } from "./input.js";
 import { Player } from "./player.js";
 import { VaporParticleSystem } from "./particles.js";
+import { WindSystem } from "./wind.js";
 
 const { canvas, ctx } = initCanvas("gameCanvas");
 const background = new Background();
@@ -11,6 +12,7 @@ const layout = new GameLayout();
 const input = new InputManager(canvas);
 const player = new Player(PLAYFIELD.x + 220, PLAYFIELD.y + PLAYFIELD.height / 2);
 const particles = new VaporParticleSystem();
+const wind = new WindSystem();
 
 let selectedLane = 0;
 let activationCount = 0;
@@ -52,8 +54,9 @@ function update(dt) {
   }
 
   background.update(dt);
-  layout.update(dt);
-  particles.update(dt, layout.lanes);
+  wind.update(dt);
+  layout.update(dt, wind.windFactor);
+  particles.update(dt, layout.lanes, wind.windFactor);
 
   // Check flask overheating failure condition
   for (const flask of layout.flasks) {
@@ -172,11 +175,11 @@ function drawBasicGameScreen() {
   ctx.fillText("KINETIC ALEMBIC", 24, 28);
 
   // HUD status placeholders
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "500 15px system-ui, sans-serif";
+  ctx.fillStyle = wind.color;
+  ctx.font = "600 14px system-ui, sans-serif";
   ctx.textAlign = "right";
   ctx.fillText(
-    `Elixirs: ${particles.collectedCount}  |  ${lastActivatedText}  |  Phase 15: Reversal`,
+    `Wind: ${wind.state}${wind.isStalled ? " (STALLED)" : ""}  |  Elixirs: ${particles.collectedCount}  |  ${lastActivatedText}`,
     GAME_WIDTH - 24,
     28
   );
