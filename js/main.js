@@ -1,13 +1,16 @@
 import { initCanvas, GAME_WIDTH, GAME_HEIGHT } from "./canvas.js";
 import { Background } from "./background.js";
+import { GameLayout } from "./layout.js";
 
 const { ctx } = initCanvas("gameCanvas");
 const background = new Background();
+const layout = new GameLayout();
 
 let lastTime = 0;
 
 function update(dt) {
   background.update(dt);
+  layout.update(dt);
 }
 
 function drawBackground() {
@@ -71,7 +74,7 @@ function drawBasicGameScreen() {
   ctx.fillStyle = "#94a3b8";
   ctx.font = "500 15px system-ui, sans-serif";
   ctx.textAlign = "right";
-  ctx.fillText("Level 1  |  Phase 3: Space Lab Theme", GAME_WIDTH - 24, 28);
+  ctx.fillText("Level 1  |  Phase 4: Main Game Layout", GAME_WIDTH - 24, 28);
 
   // Playfield border
   ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
@@ -81,6 +84,7 @@ function drawBasicGameScreen() {
 
 function render() {
   background.render(ctx);
+  layout.render(ctx);
   drawBasicGameScreen();
 }
 
