@@ -112,7 +112,7 @@ function drawBasicGameScreen() {
   ctx.font = "500 15px system-ui, sans-serif";
   ctx.textAlign = "right";
   ctx.fillText(
-    `Elixirs: ${particles.collectedCount}  |  ${lastActivatedText}  |  Phase 10: Condensation`,
+    `Elixirs: ${particles.collectedCount}  |  ${lastActivatedText}  |  Phase 11: Flask Management`,
     GAME_WIDTH - 24,
     28
   );
