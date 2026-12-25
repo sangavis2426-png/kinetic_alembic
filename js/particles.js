@@ -16,7 +16,7 @@ export class VaporParticleSystem {
       const alembic = lane.alembic;
       const momentum = alembic.momentum;
 
-      if (momentum <= 0.08) continue;
+      if (!alembic.active || momentum <= 0.08) continue;
 
       const prev = this.spawnTimers.get(lane.index) || 0;
       const interval = Math.max(0.04, 0.22 - momentum * 0.16);

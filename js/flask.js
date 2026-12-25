@@ -42,7 +42,7 @@ export class Flask {
 
     this.warningPulse += dt;
 
-    if (alembic.isAligned && alembic.momentum > 0.1) {
+    if (alembic.active && alembic.isAligned && alembic.momentum > 0.1) {
       // Aligned vapor flow heats the flask and slowly fills it
       this.temperature = Math.min(this.maxTemp, this.temperature + (8 + alembic.momentum * 18) * dt);
       this.fill = Math.min(1, this.fill + alembic.momentum * 0.08 * dt);
