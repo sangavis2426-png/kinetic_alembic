@@ -5,7 +5,9 @@
 export class VaporParticleSystem {
   constructor() {
     this.particles = [];
+    this.elixirs = [];
     this.spawnTimers = new Map();
+    this.collectedCount = 0;
   }
 
   update(dt, lanes) {
@@ -33,7 +35,13 @@ export class VaporParticleSystem {
       const p = this.particles[i];
       p.life += dt;
 
-      if (p.life >= p.maxLife || p.x >= p.targetX) {
+      if (p.aligned && p.x >= p.targetX) {
+        this.condenseToElixir(p);
+        this.particles.splice(i, 1);
+        continue;
+      }
+
+      if (p.life >= p.maxLife) {
         this.particles.splice(i, 1);
         continue;
       }
@@ -42,6 +50,45 @@ export class VaporParticleSystem {
       p.y += p.vy * dt + Math.sin(p.life * 8 + p.phase) * 14 * dt;
       p.radius += p.growth * dt;
     }
+
+    // Update condensed elixir fractions
+    for (let i = this.elixirs.length - 1; i >= 0; i--) {
+      const e = this.elixirs[i];
+      e.life += dt;
+      if (e.life >= e.maxLife) {
+        this.elixirs.splice(i, 1);
+      }
+    }
+  }
+
+  condenseToElixir(particle) {
+    // Cap droplets per zone so it stays clean
+    const sameLane = this.elixirs.filter((e) => e.laneIndex === particle.laneIndex);
+    if (sameLane.length >= 6) return;
+
+    this.elixirs.push({
+      x: particle.targetX + 16 + (Math.random() - 0.5) * 34,
+      y: particle.zoneY + (Math.random() - 0.5) * 34,
+      radius: 7,
+      color: particle.color,
+      laneIndex: particle.laneIndex,
+      life: 0,
+      maxLife: 12,
+      phase: Math.random() * Math.PI * 2,
+    });
+  }
+
+  collectNearby(x, y, radius = 32) {
+    let collected = 0;
+    for (let i = this.elixirs.length - 1; i >= 0; i--) {
+      const e = this.elixirs[i];
+      if (Math.hypot(e.x - x, e.y - y) <= radius + e.radius) {
+        this.elixirs.splice(i, 1);
+        this.collectedCount += 1;
+        collected += 1;
+      }
+    }
+    return collected;
   }
 
   spawnParticle(lane) {
@@ -62,6 +109,8 @@ export class VaporParticleSystem {
         life: 0,
         maxLife: 4.5,
         targetX: lane.collectionZone.x - 16,
+        zoneY: lane.collectionZone.y,
+        laneIndex: lane.index,
         color: lane.palette.liquid,
         phase: Math.random() * Math.PI * 2,
         aligned: true,
@@ -97,6 +146,30 @@ export class VaporParticleSystem {
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    // Render condensed collectible elixir fractions
+    ctx.globalAlpha = 1;
+    for (const e of this.elixirs) {
+      const pulse = 1 + 0.15 * Math.sin(e.life * 6 + e.phase);
+      const r = e.radius * pulse;
+
+      // Outer halo
+      ctx.fillStyle = e.color;
+      ctx.globalAlpha = 0.25;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, r + 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Solid elixir droplet
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = e.color;
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
     }
     ctx.restore();
   }

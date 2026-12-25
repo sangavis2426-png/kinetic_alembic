@@ -22,6 +22,10 @@ function update(dt) {
   particles.update(dt, layout.lanes);
 
   const activatedLane = player.update(dt, input, layout.lanes);
+  const gathered = particles.collectNearby(player.x, player.y, player.radius + 14);
+  if (gathered > 0) {
+    lastActivatedText = `Collected ${gathered} Elixir (Total: ${particles.collectedCount})`;
+  }
   if (activatedLane) {
     activatedLane.alembic.crank();
     selectedLane = activatedLane.index;
@@ -108,7 +112,7 @@ function drawBasicGameScreen() {
   ctx.font = "500 15px system-ui, sans-serif";
   ctx.textAlign = "right";
   ctx.fillText(
-    `${lastActivatedText}  |  Phase 9: Vapor Particles`,
+    `Elixirs: ${particles.collectedCount}  |  ${lastActivatedText}  |  Phase 10: Condensation`,
     GAME_WIDTH - 24,
     28
   );
