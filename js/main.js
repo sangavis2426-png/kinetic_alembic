@@ -212,7 +212,7 @@ function drawBackground() {
 
 function drawBasicGameScreen() {
   // Top HUD bar
-  ctx.fillStyle = "rgba(15, 20, 32, 0.85)";
+  ctx.fillStyle = "rgba(15, 20, 32, 0.90)";
   ctx.fillRect(0, 0, GAME_WIDTH, 56);
   ctx.strokeStyle = "rgba(125, 211, 252, 0.18)";
   ctx.lineWidth = 1;
@@ -221,25 +221,45 @@ function drawBasicGameScreen() {
   ctx.lineTo(GAME_WIDTH, 56);
   ctx.stroke();
 
-  // Title in HUD
+  // Title + Level indicator
   ctx.fillStyle = "#e6e1d6";
-  ctx.font = "600 20px system-ui, sans-serif";
+  ctx.font = "600 18px system-ui, sans-serif";
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText("KINETIC ALEMBIC", 24, 28);
+  ctx.fillText(`KINETIC ALEMBIC`, 24, 28);
+
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "700 12px system-ui, sans-serif";
+  ctx.fillText(`LVL ${currentLevel.id}`, 182, 28);
 
   // Score, purity, and progress indicators
   scoreSystem.renderHUD(ctx, 240, 28);
 
-  // HUD status placeholders
-  ctx.fillStyle = wind.color;
-  ctx.font = "600 14px system-ui, sans-serif";
+  // Peak flask temperature & activation count
+  const peakTemp = Math.max(...layout.flasks.map((f) => f.temperature));
+  const tempColor =
+    peakTemp > 75 ? "#f87171" : peakTemp >= 35 ? "#34d399" : "#7dd3fc";
+
+  ctx.font = "600 13px system-ui, sans-serif";
   ctx.textAlign = "right";
+  ctx.fillStyle = tempColor;
+  ctx.fillText(`TEMP ${Math.round(peakTemp)}°C`, GAME_WIDTH - 270, 28);
+
+  ctx.fillStyle = "#cbd5e1";
+  ctx.fillText(`CRANKS ${activationCount}`, GAME_WIDTH - 170, 28);
+
+  ctx.fillStyle = wind.color;
   ctx.fillText(
-    `Wind: ${wind.state}${wind.isStalled ? " (STALLED)" : ""}  |  ${lastActivatedText}`,
+    `${wind.state}${wind.isStalled ? " !" : ""}`,
     GAME_WIDTH - 24,
     28
   );
+
+  // Event feedback banner just below the HUD bar
+  ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+  ctx.font = "500 12px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(lastActivatedText, GAME_WIDTH / 2, 68);
 
   // Playfield border
   ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
