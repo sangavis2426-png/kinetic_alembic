@@ -1,40 +1,32 @@
 import { initCanvas, GAME_WIDTH, GAME_HEIGHT } from "./canvas.js";
 import { Background } from "./background.js";
-import { GameLayout } from "./layout.js";
+import { GameLayout, PLAYFIELD } from "./layout.js";
 import { InputManager } from "./input.js";
+import { Player } from "./player.js";
 
 const { canvas, ctx } = initCanvas("gameCanvas");
 const background = new Background();
 const layout = new GameLayout();
 const input = new InputManager(canvas);
+const player = new Player(PLAYFIELD.x + 220, PLAYFIELD.y + PLAYFIELD.height / 2);
 
 let selectedLane = 0;
+let lastActivatedText = "Move: WASD/Arrows | Interact: Space/E/Click";
 let lastTime = 0;
 
 function update(dt) {
   background.update(dt);
   layout.update(dt);
 
-  // Keyboard lane selection
-  if (input.wasKeyPressed("ArrowUp") || input.wasKeyPressed("KeyW")) {
-    selectedLane = (selectedLane + layout.lanes.length - 1) % layout.lanes.length;
+  const activatedLane = player.update(dt, input, layout.lanes);
+  if (activatedLane) {
+    selectedLane = activatedLane.index;
+    lastActivatedText = `Activated ${activatedLane.palette.name} Alembic`;
   }
-  if (input.wasKeyPressed("ArrowDown") || input.wasKeyPressed("KeyS")) {
-    selectedLane = (selectedLane + 1) % layout.lanes.length;
-  }
+
   if (input.wasKeyPressed("Digit1")) selectedLane = 0;
   if (input.wasKeyPressed("Digit2")) selectedLane = 1;
   if (input.wasKeyPressed("Digit3")) selectedLane = 2;
-
-  // Mouse click lane selection
-  if (input.mouse.justPressed) {
-    for (const lane of layout.lanes) {
-      if (Math.abs(input.mouse.y - lane.y) <= 45) {
-        selectedLane = lane.index;
-        break;
-      }
-    }
-  }
 
   input.endFrame();
 }
@@ -101,7 +93,7 @@ function drawBasicGameScreen() {
   ctx.font = "500 15px system-ui, sans-serif";
   ctx.textAlign = "right";
   ctx.fillText(
-    `Lane ${selectedLane + 1} Active  |  Phase 5: Player Interface`,
+    `${lastActivatedText}  |  Phase 6: Player Movement`,
     GAME_WIDTH - 24,
     28
   );
@@ -139,6 +131,7 @@ function drawInputFeedback() {
 function render() {
   background.render(ctx);
   layout.render(ctx);
+  player.render(ctx);
   drawInputFeedback();
   drawBasicGameScreen();
 }
