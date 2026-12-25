@@ -20,8 +20,11 @@ function update(dt) {
 
   const activatedLane = player.update(dt, input, layout.lanes);
   if (activatedLane) {
+    activatedLane.alembic.crank();
     selectedLane = activatedLane.index;
-    lastActivatedText = `Activated ${activatedLane.palette.name} Alembic`;
+    lastActivatedText = `Cranked ${activatedLane.palette.name} Alembic (${Math.round(
+      activatedLane.alembic.momentum * 100
+    )}%)`;
   }
 
   if (input.wasKeyPressed("Digit1")) selectedLane = 0;
@@ -93,7 +96,7 @@ function drawBasicGameScreen() {
   ctx.font = "500 15px system-ui, sans-serif";
   ctx.textAlign = "right";
   ctx.fillText(
-    `${lastActivatedText}  |  Phase 6: Player Movement`,
+    `${lastActivatedText}  |  Phase 7: Alembic Mechanism`,
     GAME_WIDTH - 24,
     28
   );

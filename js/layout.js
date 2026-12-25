@@ -1,4 +1,5 @@
 import { GAME_WIDTH, GAME_HEIGHT } from "./canvas.js";
+import { AlembicMachine } from "./alembic.js";
 
 export const PLAYFIELD = {
   x: 24,
@@ -32,7 +33,7 @@ export class GameLayout {
         index: i,
         y,
         palette,
-        alembic: { x: PLAYFIELD.x + 95, y },
+        alembic: new AlembicMachine(PLAYFIELD.x + 95, y, palette),
         conveyor: {
           x: PLAYFIELD.x + 175,
           y: y - 22,
@@ -57,12 +58,15 @@ export class GameLayout {
 
   update(dt) {
     this.time += dt;
+    for (const lane of this.lanes) {
+      lane.alembic.update(dt);
+    }
   }
 
   render(ctx) {
     for (const lane of this.lanes) {
       this.drawConveyorLane(ctx, lane);
-      this.drawAlembicMachine(ctx, lane.alembic, lane.palette);
+      lane.alembic.render(ctx);
       this.drawCollectionZone(ctx, lane.collectionZone, lane.palette);
     }
 
