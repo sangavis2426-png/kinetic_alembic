@@ -1,0 +1,33 @@
+import { GAME_WIDTH, GAME_HEIGHT } from "./canvas.js";
+
+export const LEVELS = [
+  {
+    id: 1,
+    name: "Controlled Tutorial Room",
+    targetElixirs: 8,
+    hint: "WASD: Move  •  Q: Align Valve  •  Space/E/Click: Crank  •  F: Toggle Standby (Cool Flask)",
+  },
+];
+
+/**
+ * Renders the level banner / tutorial guidance strip along the bottom edge.
+ */
+export function drawTutorialBar(ctx, level) {
+  ctx.save();
+  const barH = 30;
+  const y = GAME_HEIGHT - barH - 4;
+
+  ctx.fillStyle = "rgba(10, 14, 24, 0.82)";
+  ctx.fillRect(24, y, GAME_WIDTH - 48, barH);
+  ctx.strokeStyle = "rgba(125, 211, 252, 0.16)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(24, y, GAME_WIDTH - 48, barH);
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "500 12px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(`LVL ${level.id}: ${level.name.toUpperCase()}  |  ${level.hint}`, GAME_WIDTH / 2, y + barH / 2);
+
+  ctx.restore();
+}

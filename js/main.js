@@ -6,6 +6,7 @@ import { Player } from "./player.js";
 import { VaporParticleSystem } from "./particles.js";
 import { WindSystem } from "./wind.js";
 import { ScoreSystem } from "./score.js";
+import { LEVELS, drawTutorialBar } from "./levels.js";
 
 const { canvas, ctx } = initCanvas("gameCanvas");
 const background = new Background();
@@ -14,7 +15,9 @@ const input = new InputManager(canvas);
 const player = new Player(PLAYFIELD.x + 220, PLAYFIELD.y + PLAYFIELD.height / 2);
 const particles = new VaporParticleSystem();
 const wind = new WindSystem();
-const scoreSystem = new ScoreSystem(10);
+let currentLevel = LEVELS[0];
+const scoreSystem = new ScoreSystem(currentLevel.targetElixirs);
+let levelComplete = false;
 
 let selectedLane = 0;
 let activationCount = 0;
@@ -44,12 +47,13 @@ function resetGame() {
   player.vy = 0;
   activationCount = 0;
   gameOver = false;
+  levelComplete = false;
   failedLaneName = "";
   lastActivatedText = "Crank: Space/E/Click | Align: Q | Toggle: F";
 }
 
 function update(dt) {
-  if (gameOver) {
+  if (gameOver || levelComplete) {
     if (input.wasKeyPressed("KeyR")) {
       resetGame();
     }
@@ -80,6 +84,9 @@ function update(dt) {
     const anyOptimal = layout.flasks.some((f) => f.state === "OPTIMAL");
     scoreSystem.recordCollection(gathered, anyOptimal);
     lastActivatedText = `+${gathered} Pure Elixir${anyOptimal ? " (Optimal Bonus!)" : ""}`;
+    if (scoreSystem.isComplete) {
+      levelComplete = true;
+    }
   }
   if (activatedLane) {
     activatedLane.alembic.crank();
@@ -250,6 +257,30 @@ function drawGameOverOverlay() {
   ctx.fillText("Press R to restart", GAME_WIDTH / 2, GAME_HEIGHT / 2 + 58);
 }
 
+function drawLevelCompleteOverlay() {
+  if (!levelComplete) return;
+  ctx.fillStyle = "rgba(7, 10, 18, 0.78)";
+  ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+
+  ctx.fillStyle = "#34d399";
+  ctx.font = "700 42px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(`LEVEL ${currentLevel.id} COMPLETE`, GAME_WIDTH / 2, GAME_HEIGHT / 2 - 28);
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "500 20px system-ui, sans-serif";
+  ctx.fillText(
+    `Score: ${scoreSystem.score}  •  Purity: ${Math.round(scoreSystem.purity)}%`,
+    GAME_WIDTH / 2,
+    GAME_HEIGHT / 2 + 18
+  );
+
+  ctx.fillStyle = "#7dd3fc";
+  ctx.font = "500 16px system-ui, sans-serif";
+  ctx.fillText("Press R to replay", GAME_WIDTH / 2, GAME_HEIGHT / 2 + 58);
+}
+
 function render() {
   background.render(ctx);
   layout.render(ctx);
@@ -257,7 +288,9 @@ function render() {
   player.render(ctx);
   drawInputFeedback();
   drawBasicGameScreen();
+  drawTutorialBar(ctx, currentLevel);
   drawGameOverOverlay();
+  drawLevelCompleteOverlay();
 }
 
 function gameLoop(timestamp) {
