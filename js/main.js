@@ -1,16 +1,42 @@
 import { initCanvas, GAME_WIDTH, GAME_HEIGHT } from "./canvas.js";
 import { Background } from "./background.js";
 import { GameLayout } from "./layout.js";
+import { InputManager } from "./input.js";
 
-const { ctx } = initCanvas("gameCanvas");
+const { canvas, ctx } = initCanvas("gameCanvas");
 const background = new Background();
 const layout = new GameLayout();
+const input = new InputManager(canvas);
 
+let selectedLane = 0;
 let lastTime = 0;
 
 function update(dt) {
   background.update(dt);
   layout.update(dt);
+
+  // Keyboard lane selection
+  if (input.wasKeyPressed("ArrowUp") || input.wasKeyPressed("KeyW")) {
+    selectedLane = (selectedLane + layout.lanes.length - 1) % layout.lanes.length;
+  }
+  if (input.wasKeyPressed("ArrowDown") || input.wasKeyPressed("KeyS")) {
+    selectedLane = (selectedLane + 1) % layout.lanes.length;
+  }
+  if (input.wasKeyPressed("Digit1")) selectedLane = 0;
+  if (input.wasKeyPressed("Digit2")) selectedLane = 1;
+  if (input.wasKeyPressed("Digit3")) selectedLane = 2;
+
+  // Mouse click lane selection
+  if (input.mouse.justPressed) {
+    for (const lane of layout.lanes) {
+      if (Math.abs(input.mouse.y - lane.y) <= 45) {
+        selectedLane = lane.index;
+        break;
+      }
+    }
+  }
+
+  input.endFrame();
 }
 
 function drawBackground() {
@@ -74,7 +100,11 @@ function drawBasicGameScreen() {
   ctx.fillStyle = "#94a3b8";
   ctx.font = "500 15px system-ui, sans-serif";
   ctx.textAlign = "right";
-  ctx.fillText("Level 1  |  Phase 4: Main Game Layout", GAME_WIDTH - 24, 28);
+  ctx.fillText(
+    `Lane ${selectedLane + 1} Active  |  Phase 5: Player Interface`,
+    GAME_WIDTH - 24,
+    28
+  );
 
   // Playfield border
   ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
@@ -82,9 +112,34 @@ function drawBasicGameScreen() {
   ctx.strokeRect(24, 76, GAME_WIDTH - 48, GAME_HEIGHT - 100);
 }
 
+function drawInputFeedback() {
+  const activeLane = layout.lanes[selectedLane];
+  if (activeLane) {
+    ctx.strokeStyle = activeLane.palette.liquid;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    ctx.strokeRect(
+      activeLane.conveyor.x - 6,
+      activeLane.conveyor.y - 8,
+      activeLane.conveyor.width + 12,
+      activeLane.conveyor.height + 16
+    );
+    ctx.setLineDash([]);
+  }
+
+  if (input.mouse.inside) {
+    ctx.strokeStyle = input.mouse.isDown ? "#f59e0b" : "rgba(125, 211, 252, 0.7)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(input.mouse.x, input.mouse.y, input.mouse.isDown ? 10 : 14, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+}
+
 function render() {
   background.render(ctx);
   layout.render(ctx);
+  drawInputFeedback();
   drawBasicGameScreen();
 }
 
