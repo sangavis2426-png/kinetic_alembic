@@ -82,6 +82,16 @@ function update(dt) {
     lastActivatedText = `${lane.palette.name} Valve: ${state}`;
   }
 
+  // Toggle processing operation on nearest alembic with F
+  if (player.nearestAlembic && input.wasKeyPressed("KeyF")) {
+    const lane = player.nearestAlembic;
+    lane.alembic.toggleActive();
+    selectedLane = lane.index;
+    lastActivatedText = `${lane.palette.name}: ${
+      lane.alembic.active ? "ACTIVE" : "STANDBY"
+    }`;
+  }
+
   if (input.wasKeyPressed("Digit1")) selectedLane = 0;
   if (input.wasKeyPressed("Digit2")) selectedLane = 1;
   if (input.wasKeyPressed("Digit3")) selectedLane = 2;
@@ -151,7 +161,7 @@ function drawBasicGameScreen() {
   ctx.font = "500 15px system-ui, sans-serif";
   ctx.textAlign = "right";
   ctx.fillText(
-    `Elixirs: ${particles.collectedCount}  |  ${lastActivatedText}  |  Phase 13: Conveyor`,
+    `Elixirs: ${particles.collectedCount}  |  ${lastActivatedText}  |  Phase 14: Momentum`,
     GAME_WIDTH - 24,
     28
   );

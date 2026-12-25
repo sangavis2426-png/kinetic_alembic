@@ -11,6 +11,7 @@ export class AlembicMachine {
     this.momentum = 0.25; // 0..1 kinetic charge
     this.crankAngle = 0;
     this.decayRate = 0.08; // momentum lost per second
+    this.active = true; // player-controlled processing toggle
 
     // Vapor flow alignment (0 = right/spout, 1 = down, 2 = left, 3 = up)
     this.targetAlignment = 0;
@@ -33,16 +34,22 @@ export class AlembicMachine {
     this.alignment = (this.alignment + step + 4) % 4;
   }
 
+  toggleActive() {
+    this.active = !this.active;
+  }
+
   crank(boost = 0.35) {
+    this.active = true;
     this.momentum = Math.min(1, this.momentum + boost);
   }
 
   update(dt) {
-    // Decay momentum gently
-    this.momentum = Math.max(0, this.momentum - this.decayRate * dt);
+    // Decay momentum faster when on standby
+    const rate = this.active ? this.decayRate : this.decayRate * 2.5;
+    this.momentum = Math.max(0, this.momentum - rate * dt);
 
-    // Spin crank proportional to momentum
-    const angularSpeed = 0.6 + this.momentum * 7.5;
+    // Spin crank proportional to momentum when active
+    const angularSpeed = this.active ? 0.6 + this.momentum * 7.5 : 0.1;
     this.crankAngle = (this.crankAngle + angularSpeed * dt) % (Math.PI * 2);
 
     // Animate vapor bubbles when active
