@@ -6,6 +6,8 @@ export const LEVELS = [
     name: "Controlled Tutorial Room",
     targetElixirs: 8,
     dualTarget: false,
+    reversalEvery: 3,
+    windSpeed: 1.0,
     hint: "WASD: Move  •  Q: Align Valve  •  Space/E/Click: Crank  •  F: Standby (Cool Flask)",
   },
   {
@@ -13,7 +15,9 @@ export const LEVELS = [
     name: "Dual-Target Processing Lab",
     targetElixirs: 14,
     dualTarget: true,
-    hint: "Split Conveyor Active  •  Balance Both Targets  •  Watch Wind Stalls & Reversals",
+    reversalEvery: 2,
+    windSpeed: 1.45,
+    hint: "Split Conveyor Active  •  Reverses Every 2 Cranks  •  Faster Gusts & Stalls",
   },
 ];
 

@@ -86,7 +86,7 @@ function update(dt) {
   }
 
   background.update(dt);
-  wind.update(dt);
+  wind.update(dt, currentLevel.windSpeed);
   layout.update(dt, wind.windFactor);
   particles.update(dt, layout.lanes, wind.windFactor);
 
@@ -131,15 +131,15 @@ function update(dt) {
     activationCount += 1;
     selectedLane = activatedLane.index;
 
-    if (activationCount % 3 === 0) {
-      // Reverse adjacent conveyor lane directions every 3rd activation
+    if (activationCount % currentLevel.reversalEvery === 0) {
+      // Reverse adjacent conveyor lane directions based on level difficulty
       const adj = [activatedLane.index - 1, activatedLane.index + 1];
       for (const idx of adj) {
         if (layout.lanes[idx]) {
           layout.lanes[idx].direction *= -1;
         }
       }
-      lastActivatedText = `3rd Activation! Adjacent lanes reversed`;
+      lastActivatedText = `Reversal! Adjacent lanes flipped (#${activationCount})`;
     } else {
       lastActivatedText = `Cranked ${activatedLane.palette.name} (#${activationCount})`;
     }

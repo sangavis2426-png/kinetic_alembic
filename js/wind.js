@@ -44,8 +44,8 @@ export class WindSystem {
     this.elapsed = 0;
   }
 
-  update(dt) {
-    this.elapsed += dt;
+  update(dt, speedScale = 1.0) {
+    this.elapsed += dt * speedScale;
     if (this.elapsed >= this.current.duration) {
       this.elapsed -= this.current.duration;
       this.phaseIndex = (this.phaseIndex + 1) % WIND_CYCLE.length;
