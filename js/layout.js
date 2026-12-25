@@ -34,6 +34,7 @@ export class GameLayout {
         index: i,
         y,
         palette,
+        direction: 1, // 1 = right/forward, -1 = left/reversed
         alembic: new AlembicMachine(PLAYFIELD.x + 95, y, palette),
         conveyor: {
           x: PLAYFIELD.x + 175,

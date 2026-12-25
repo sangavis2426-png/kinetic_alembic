@@ -61,8 +61,11 @@ export class VaporParticleSystem {
       }
 
       const lane = lanes[e.laneIndex];
-      if (lane && e.x < lane.collectionZone.x - 10) {
-        e.x += e.vx * dt;
+      if (lane) {
+        const nextX = e.x + e.vx * lane.direction * dt;
+        const minX = lane.conveyor.x + 12;
+        const maxX = lane.collectionZone.x - 10;
+        e.x = Math.max(minX, Math.min(maxX, nextX));
       }
     }
   }

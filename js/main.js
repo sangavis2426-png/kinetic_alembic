@@ -13,14 +13,17 @@ const player = new Player(PLAYFIELD.x + 220, PLAYFIELD.y + PLAYFIELD.height / 2)
 const particles = new VaporParticleSystem();
 
 let selectedLane = 0;
-let lastActivatedText = "Crank: Space/E/Click | Align: Q";
+let activationCount = 0;
+let lastActivatedText = "Crank: Space/E/Click | Align: Q | Toggle: F";
 let gameOver = false;
 let failedLaneName = "";
 let lastTime = 0;
 
 function resetGame() {
   for (const lane of layout.lanes) {
+    lane.direction = 1;
     lane.alembic.momentum = 0.25;
+    lane.alembic.active = true;
     lane.alembic.alignment = (lane.index + 1) % 4;
   }
   for (const flask of layout.flasks) {
@@ -33,9 +36,10 @@ function resetGame() {
   player.y = PLAYFIELD.y + PLAYFIELD.height / 2;
   player.vx = 0;
   player.vy = 0;
+  activationCount = 0;
   gameOver = false;
   failedLaneName = "";
-  lastActivatedText = "Crank: Space/E/Click | Align: Q";
+  lastActivatedText = "Crank: Space/E/Click | Align: Q | Toggle: F";
 }
 
 function update(dt) {
@@ -67,10 +71,21 @@ function update(dt) {
   }
   if (activatedLane) {
     activatedLane.alembic.crank();
+    activationCount += 1;
     selectedLane = activatedLane.index;
-    lastActivatedText = `Cranked ${activatedLane.palette.name} (${Math.round(
-      activatedLane.alembic.momentum * 100
-    )}%)`;
+
+    if (activationCount % 3 === 0) {
+      // Reverse adjacent conveyor lane directions every 3rd activation
+      const adj = [activatedLane.index - 1, activatedLane.index + 1];
+      for (const idx of adj) {
+        if (layout.lanes[idx]) {
+          layout.lanes[idx].direction *= -1;
+        }
+      }
+      lastActivatedText = `3rd Activation! Adjacent lanes reversed`;
+    } else {
+      lastActivatedText = `Cranked ${activatedLane.palette.name} (#${activationCount})`;
+    }
   }
 
   // Rotate vapor alignment valve on the nearest alembic with Q
@@ -161,7 +176,7 @@ function drawBasicGameScreen() {
   ctx.font = "500 15px system-ui, sans-serif";
   ctx.textAlign = "right";
   ctx.fillText(
-    `Elixirs: ${particles.collectedCount}  |  ${lastActivatedText}  |  Phase 14: Momentum`,
+    `Elixirs: ${particles.collectedCount}  |  ${lastActivatedText}  |  Phase 15: Reversal`,
     GAME_WIDTH - 24,
     28
   );
