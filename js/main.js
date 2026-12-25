@@ -54,7 +54,11 @@ function resetGame() {
 
 function update(dt) {
   if (gameOver || levelComplete) {
-    if (input.wasKeyPressed("KeyR")) {
+    if (
+      input.wasKeyPressed("KeyR") ||
+      input.wasKeyPressed("Enter") ||
+      input.mouse.justPressed
+    ) {
       resetGame();
     }
     input.endFrame();
@@ -66,7 +70,11 @@ function update(dt) {
   layout.update(dt, wind.windFactor);
   particles.update(dt, layout.lanes, wind.windFactor);
 
-  // Check flask overheating failure condition & heat purity penalty
+  // Check flask overheating & purity failure conditions
+  if (scoreSystem.purity <= 0) {
+    gameOver = true;
+    failedLaneName = "Purity Depleted (Contamination)";
+  }
   for (const flask of layout.flasks) {
     if (flask.state === "OVERHEATED") {
       scoreSystem.applyHeatPenalty(dt);
