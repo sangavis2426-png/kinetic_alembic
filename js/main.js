@@ -1,53 +1,86 @@
-const canvas = document.getElementById("gameCanvas");
-const ctx = canvas.getContext("2d");
+import { initCanvas, GAME_WIDTH, GAME_HEIGHT } from "./canvas.js";
 
-const LOGICAL_WIDTH = 1280;
-const LOGICAL_HEIGHT = 720;
+const { ctx } = initCanvas("gameCanvas");
 
 let lastTime = 0;
 
 function update(dt) {
-  // Phase 1: Game state updates will be added in upcoming phases.
+  // Game state updates will be added in upcoming phases.
   void dt;
 }
 
-function render() {
-  ctx.fillStyle = "#121722";
-  ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+function drawBackground() {
+  // Base fill
+  ctx.fillStyle = "#101520";
+  ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
-  // Subtle background grid
+  // Subtle radial vignette
+  const gradient = ctx.createRadialGradient(
+    GAME_WIDTH / 2,
+    GAME_HEIGHT / 2,
+    120,
+    GAME_WIDTH / 2,
+    GAME_HEIGHT / 2,
+    GAME_WIDTH * 0.65
+  );
+  gradient.addColorStop(0, "rgba(32, 45, 70, 0.25)");
+  gradient.addColorStop(1, "rgba(8, 11, 18, 0.65)");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+
+  // Subtle lab grid
   ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
   ctx.lineWidth = 1;
   const gridSize = 40;
 
-  for (let x = 0; x <= LOGICAL_WIDTH; x += gridSize) {
+  for (let x = 0; x <= GAME_WIDTH; x += gridSize) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
-    ctx.lineTo(x, LOGICAL_HEIGHT);
+    ctx.lineTo(x, GAME_HEIGHT);
     ctx.stroke();
   }
 
-  for (let y = 0; y <= LOGICAL_HEIGHT; y += gridSize) {
+  for (let y = 0; y <= GAME_HEIGHT; y += gridSize) {
     ctx.beginPath();
     ctx.moveTo(0, y);
-    ctx.lineTo(LOGICAL_WIDTH, y);
+    ctx.lineTo(GAME_WIDTH, y);
     ctx.stroke();
   }
+}
 
-  // Phase 1 status text
+function drawBasicGameScreen() {
+  // Top HUD bar
+  ctx.fillStyle = "rgba(15, 20, 32, 0.85)";
+  ctx.fillRect(0, 0, GAME_WIDTH, 56);
+  ctx.strokeStyle = "rgba(125, 211, 252, 0.18)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, 56);
+  ctx.lineTo(GAME_WIDTH, 56);
+  ctx.stroke();
+
+  // Title in HUD
   ctx.fillStyle = "#e6e1d6";
-  ctx.font = "600 32px system-ui, sans-serif";
-  ctx.textAlign = "center";
+  ctx.font = "600 20px system-ui, sans-serif";
+  ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText("Kinetic Alembic", LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 20);
+  ctx.fillText("KINETIC ALEMBIC", 24, 28);
 
-  ctx.fillStyle = "#7dd3fc";
-  ctx.font = "400 18px system-ui, sans-serif";
-  ctx.fillText(
-    "Phase 1: HTML5 2D Canvas Environment Ready (1280x720)",
-    LOGICAL_WIDTH / 2,
-    LOGICAL_HEIGHT / 2 + 20
-  );
+  // HUD status placeholders
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "500 15px system-ui, sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText("Level 1  |  Phase 2: Game Screen", GAME_WIDTH - 24, 28);
+
+  // Playfield border
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(24, 76, GAME_WIDTH - 48, GAME_HEIGHT - 100);
+}
+
+function render() {
+  drawBackground();
+  drawBasicGameScreen();
 }
 
 function gameLoop(timestamp) {
